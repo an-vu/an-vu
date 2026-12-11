@@ -25,9 +25,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Commit it if it changed
         run: |
-          if [ -z "$(git status --porcelain images)" ]; then echo "Chart unchanged"; exit 0; fi
+          if [ -z "$(git status --porcelain images README.md)" ]; then echo "Chart unchanged"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add images
+          git add images README.md
           git commit -m "Update language chart"
           git push

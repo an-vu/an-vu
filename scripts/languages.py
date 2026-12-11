@@ -4,10 +4,13 @@
 Writes images/languages-light.svg and images/languages-dark.svg. The numbers are
 GitHub's own language byte counts, summed over the owner's public, non-fork repos.
 Colors come from GitHub Linguist, the list GitHub itself colors languages with.
+It also stamps README.md's image links with a version (?v=...) that changes with
+the chart, so browsers fetch the new chart instead of showing a saved copy.
 
 Run it with a token in GITHUB_TOKEN (the weekly workflow does), or locally with
 the GitHub CLI signed in.
 """
+import hashlib
 import json
 import os
 import re
@@ -159,12 +162,23 @@ def svg(items, theme):
 '''
 
 
+def stamp_readme(version):
+    path = os.path.join(os.path.dirname(OUT), "README.md")
+    with open(path) as f:
+        text = f.read()
+    text = re.sub(r"(images/languages-(?:light|dark)\.svg)(\?v=[0-9a-f]+)?", rf"\1?v={version}", text)
+    with open(path, "w") as f:
+        f.write(text)
+
+
 def main():
     items = parts(totals(), linguist_colors())
     os.makedirs(OUT, exist_ok=True)
-    for theme in THEMES:
+    drawn = {theme: svg(items, theme) for theme in THEMES}
+    for theme, content in drawn.items():
         with open(os.path.join(OUT, f"languages-{theme}.svg"), "w") as f:
-            f.write(svg(items, theme))
+            f.write(content)
+    stamp_readme(hashlib.sha1("".join(drawn.values()).encode()).hexdigest()[:8])
     for k, s, c in items:
         print(f"{k:12} {s:6.1%}  {c}")
 
