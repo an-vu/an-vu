@@ -26,7 +26,7 @@ FALLBACK_COLORS = {
 }
 OTHER_COLOR = "#ededed"   # GitHub's color for "Other"
 NO_COLOR = "#8b949e"      # a language Linguist gives no color
-MIN_SHARE = 0.01          # smaller languages fold into Other
+TOP = 5                   # languages shown by name; the rest fold into Other
 
 # GitHub's (Primer) text colors and the bar's track.
 THEMES = {
@@ -113,7 +113,7 @@ def totals():
 
 def parts(sums, colors):
     total = sum(sums.values())
-    shown = sorted(((k, v / total) for k, v in sums.items() if v / total >= MIN_SHARE), key=lambda kv: -kv[1])
+    shown = sorted(((k, v / total) for k, v in sums.items()), key=lambda kv: -kv[1])[:TOP]
     out = [(k, s, colors.get(k, NO_COLOR)) for k, s in shown]
     other = 1 - sum(s for _, s in shown)
     if other > 0.0005:
